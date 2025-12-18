@@ -1,0 +1,90 @@
+import tkinter as tk 
+from tkinter import filedialog, messagebox 
+from PIL import Image, ImageTk 
+import stepic  # pip install stepic 
+img_path = None 
+def select_image(): 
+global img_path, img_display 
+img_path = filedialog.askopenfilename(filetypes=[("PNG images", "*.png")]) 
+if img_path: 
+img = Image.open(img_path) 
+img = img.resize((250, 250)) 
+img_display = ImageTk.PhotoImage(img) 
+image_label.config(image=img_display) 
+image_label.image = img_display 
+def encode_message(): 
+try: 
+if not img_path: 
+messagebox.showwarning("Image Required", Please select an image 
+first.) 
+return 
+image = Image.open(img_path) 
+message = message_entry.get("1.0", tk.END).  
+if not message: 
+messagebox.showwarning("Input Error", Please enter a message to 
+encode.) 
+return 
+encoded_image = stepic.encode(image, message.encode()) 
+save_path = filedialog.asksaveasfilename(defaultextension=".png", 
+filetypes=[("PNG files", "*.png")]) 
+if save_path: 
+encoded_image.save(save_path) 
+messagebox.showinfo("Success", "Message encoded successfully!") 
+root.destroy()  # Close main window 
+open_next_window()  # Open new window with options
+except Exception as e: 
+messagebox.showerror("Error", f"An error occurred: {e}") 
+def decode_message_window(): 
+try: 
+decode_img_path = filedialog.askopenfilename(filetypes=[("PNG images", 
+"*.png")]) 
+if not decode_img_path: 
+return 
+image = Image.open(decode_img_path) 
+decoded_message = stepic.decode(image)  # Already returns str 
+messagebox.showinfo("Decoded Message", decoded_message) 
+except Exception as e: 
+messagebox.showerror("Error", f"An error occurred: {e}") 
+def open_next_window(): 
+next_win = tk.Tk() 
+next_win.title("Choose Action") 
+next_win.geometry("300x200") 
+next_win.configure(bg="#e6f7ff") 
+title_label = tk.Label(next_win, text="�  What would you like to do next?", 
+font=("Arial",  14, "bold"), bg="#e6f7ff", fg="#222")
+title_label.pack(pady=20) 
+encode_btn = tk.Button(next_win, text="� Encode Again", width=20, 
+command=lambda: [next_win.destroy(), launch_main_ui()]) 
+encode_btn.pack(pady=10) 
+decode_btn = tk.Button(next_win, text="� Decode Image" 
+, width=20,     
+command=decode_message_window) 
+decode_btn.pack(pady=10) 
+def launch_main_ui(): 
+global root, img_path, image_label, message_entry 
+img_path = None  
+root = tk.Tk() 
+root.title("Image Steganography") 
+root.geometry("400x580") 
+root.configure(bg="#f0f0f0") 
+title_label = tk.Label(root, text="�  Image Steganography", font=("Arial", 18, 
+"bold"), bg="#f0f0f0", fg="#333") 
+title_label.pack(pady=10) 
+select_button = tk.Button(root, text="Select Image", command=select_image) 
+select_button.pack(pady=10) 
+
+image_label = tk.Label(root, text="Image will appear here", bg=#ddd 
+width=250,    height=250) 
+image_label.pack(pady=10) 
+message_label = tk.Label(root, text="Enter Message to Encode:") 
+message_label.pack() 
+message_entry = tk.Text(root, height=5, width=40) 
+message_entry.pack(pady=5) 
+encode_button = tk.Button(root, text="Encode", command=encode_message) 
+encode_button.pack(pady=10) 
+
+decode_button = tk.Button(root, text="Decode", 
+command=decode_message_window) 
+decode_button.pack(pady=10)  
+root.mainloop() 
+launch_main_ui() 
